@@ -1,4 +1,4 @@
-package com.gabecodez.wetime
+package dev.gabecodez.wetime
 
 import io.flutter.embedding.android.FlutterActivity
 

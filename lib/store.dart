@@ -16,10 +16,16 @@ enum Activity {
 }
 
 class Profile {
-  const Profile(this.name, this.code, {this.deleting = false});
+  const Profile(
+    this.name,
+    this.code, {
+    this.deleting = false,
+    this.guidelinesAccepted = true,
+  });
   final String name;
   final String code;
   final bool deleting;
+  final bool guidelinesAccepted;
 
   String get displayCode => code.length == 12
       ? '${code.substring(0, 4)}-${code.substring(4, 8)}-${code.substring(8)}'
@@ -93,6 +99,7 @@ class FirebaseStore implements WeTimeStore {
         data['name'] as String? ?? '',
         data['code'] as String? ?? '',
         deleting: data['deleting'] == true,
+        guidelinesAccepted: data['guidelinesAccepted'] == true,
       );
     });
   }

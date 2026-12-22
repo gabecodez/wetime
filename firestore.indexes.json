@@ -12,6 +12,12 @@
       "fieldPath": "purgeAfter",
       "ttl": true,
       "indexes": []
+    },
+    {
+      "collectionGroup": "safetyReports",
+      "fieldPath": "purgeAfter",
+      "ttl": true,
+      "indexes": []
     }
   ]
 }

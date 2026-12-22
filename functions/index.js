@@ -8,6 +8,7 @@ initializeApp();
 const db = getFirestore();
 const activities = new Set(['anything', 'coffee', 'food', 'walk', 'games']);
 const durations = new Set([30, 60, 120, 240]);
+const reportReasons = new Set(['harassment', 'inappropriateName', 'childSafety', 'spam', 'other']);
 const names = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
 
 const profile = (uid) => db.collection('profiles').doc(uid);
@@ -23,7 +24,7 @@ async function activeProfile(tx, uid) {
   return data;
 }
 
-async function saveProfile(uid, name) {
+async function saveProfile(uid, name, guidelinesAccepted) {
   const displayName = typeof name === 'string' && name.length <= 256 ? name.trim() : '';
   if (!displayName || [...names.segment(displayName)].length > 36) {
     throw new HttpsError('invalid-argument', 'Enter a name of 1–36 characters.');
@@ -34,7 +35,14 @@ async function saveProfile(uid, name) {
       throw new HttpsError('already-exists', 'Your profile already exists.');
     }
     tx.create(invite(code), {uid});
-    tx.create(profile(uid), {name: displayName, code});
+    tx.create(profile(uid), {name: displayName, code, guidelinesAccepted: guidelinesAccepted === true});
+  });
+}
+
+async function acceptGuidelines(uid) {
+  await db.runTransaction(async (tx) => {
+    await activeProfile(tx, uid);
+    tx.update(profile(uid), {guidelinesAccepted: true});
   });
 }
 
@@ -114,6 +122,32 @@ async function changeConnection(uid, id, action) {
   });
 }
 
+async function reportConnection(uid, id, reason) {
+  if (typeof id !== 'string' || id.length > 260 || !/^[^~/]+~[^~/]+$/.test(id) ||
+      !reportReasons.has(reason)) {
+    throw new HttpsError('invalid-argument', 'Choose a reason to submit your report.');
+  }
+  await db.runTransaction(async (tx) => {
+    await activeProfile(tx, uid);
+    const friendship = (await tx.get(db.collection('connections').doc(id))).data();
+    if (!friendship?.members.includes(uid)) {
+      throw new HttpsError('not-found', 'This connection is unavailable.');
+    }
+    const targetIndex = friendship.members.findIndex((member) => member !== uid);
+    const ref = db.collection('safetyReports').doc([id, uid, reason].join(':'));
+    if ((await tx.get(ref)).exists) return;
+    const now = Date.now();
+    tx.create(ref, {
+      reporterUid: uid,
+      reportedUid: friendship.members[targetIndex],
+      displayName: friendship.names[targetIndex],
+      reason,
+      createdAt: Timestamp.fromMillis(now),
+      purgeAfter: Timestamp.fromMillis(now + 90 * 24 * 60 * 60_000),
+    });
+  });
+}
+
 async function setAvailability(uid, activity, minutes) {
   if (activity !== null && (!activities.has(activity) || !durations.has(minutes))) {
     throw new HttpsError('invalid-argument', 'Choose an activity and duration.');
@@ -171,12 +205,14 @@ exports.updateWeTime = onCall({
   }
   const uid = auth.uid;
   switch (data?.action) {
-    case 'saveProfile': await saveProfile(uid, data.name); break;
+    case 'saveProfile': await saveProfile(uid, data.name, data.guidelinesAccepted); break;
+    case 'acceptGuidelines': await acceptGuidelines(uid); break;
     case 'rotateInvite': await rotateInvite(uid); break;
     case 'requestFriend': await requestFriend(uid, data.code); break;
     case 'accept':
     case 'remove':
     case 'block': await changeConnection(uid, data.id, data.action); break;
+    case 'report': await reportConnection(uid, data.id, data.reason); break;
     case 'setAvailability': await setAvailability(uid, data.activity, data.minutes); break;
     case 'deleteAccount': await deleteAccount(uid, auth.token.auth_time); break;
     default: throw new HttpsError('invalid-argument', 'Unknown action.');

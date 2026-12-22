@@ -479,6 +479,33 @@ class _BoardScreenState extends State<BoardScreen> {
             enabled: !_busy,
             tooltip: 'Options for ${friend.name}',
             onSelected: (action) async {
+              if (action == 'report') {
+                final reason = await showDialog<String>(
+                  context: context,
+                  builder: (context) => SimpleDialog(
+                    title: Text('Report ${friend.name}'),
+                    children: [
+                      for (final (value, label) in [
+                        ('harassment', 'Harassment or threats'),
+                        ('inappropriateName', 'Inappropriate display name'),
+                        ('childSafety', 'Child safety'),
+                        ('spam', 'Spam or impersonation'),
+                        ('other', 'Other safety concern'),
+                      ])
+                        SimpleDialogOption(
+                          onPressed: () => Navigator.pop(context, value),
+                          child: Text(label),
+                        ),
+                    ],
+                  ),
+                );
+                if (reason == null || !mounted) return;
+                await _mutate('report', {
+                  'id': friend.id,
+                  'reason': reason,
+                }, 'Report submitted.');
+                return;
+              }
               if (action == 'block') {
                 final confirm = await showDialog<bool>(
                   context: context,
@@ -526,6 +553,8 @@ class _BoardScreenState extends State<BoardScreen> {
               ),
               if (!blocked)
                 const PopupMenuItem(value: 'block', child: Text('Block')),
+              if (widget.store is FirebaseStore)
+                const PopupMenuItem(value: 'report', child: Text('Report')),
             ],
           ),
         ],
