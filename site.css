@@ -384,14 +384,28 @@ h2 {
   .showcase-copy { padding: 1.5rem 1.15rem 1.2rem; }
   .preview { padding-block: 1.7rem; }
   .screen { width: min(63%, 16rem); }
-  .site-footer { min-height: 6rem; }
+  .site-footer {
+    flex-direction: column;
+    padding-block: 2rem;
+  }
+
+  .site-footer nav {
+    justify-content: center;
+    gap: .25rem 1.25rem;
+  }
+
+  .site-footer nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-align: center;
+  }
 }
 
 @media (max-width: 405px) {
   .site-header nav .nav-text { display: none; }
   .brand { font-size: 1.45rem; }
   .brand-footer { font-size: 1.2rem; }
-  .site-footer nav a { font-size: .8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
