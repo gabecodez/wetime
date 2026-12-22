@@ -1,0 +1,17 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "availability",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "profiles",
+      "fieldPath": "purgeAfter",
+      "ttl": true,
+      "indexes": []
+    }
+  ]
+}
