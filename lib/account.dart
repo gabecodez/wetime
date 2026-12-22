@@ -119,7 +119,13 @@ class _ProfileGateState extends State<ProfileGate> {
           ),
         );
       }
-      if (snapshot.data == null) return SetUpProfile(store: _store);
+      if (snapshot.data == null || !snapshot.data!.guidelinesAccepted) {
+        return SetUpProfile(
+          store: _store,
+          existingProfile: snapshot.data != null,
+          openAccount: _account,
+        );
+      }
       return BoardScreen(
         store: _store,
         openAccount: _account,
@@ -141,6 +147,7 @@ class _AuthFormState extends State<AuthForm> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _register = false;
+  bool _oldEnough = false;
   bool _busy = false;
   String? _message;
 
@@ -152,7 +159,7 @@ class _AuthFormState extends State<AuthForm> {
   }
 
   Future<void> _submit({bool reset = false}) async {
-    if (_busy) return;
+    if (_busy || (_register && !_oldEnough)) return;
     final email = _email.text.trim();
     if (email.isEmpty || (!reset && _password.text.isEmpty)) {
       setState(
@@ -227,13 +234,22 @@ class _AuthFormState extends State<AuthForm> {
             decoration: const InputDecoration(labelText: 'Password'),
             onSubmitted: (_) => _submit(),
           ),
+          if (_register)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _oldEnough,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _oldEnough = value ?? false),
+              title: const Text('I am 13 or older.'),
+            ),
           if (_message != null) ...[
             const SizedBox(height: 10),
             Text(_message!, style: const TextStyle(color: muted)),
           ],
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _busy ? null : _submit,
+            onPressed: _busy || (_register && !_oldEnough) ? null : _submit,
             child: Text(_register ? 'Create account' : 'Sign in'),
           ),
           if (!widget.deleteAccount)
@@ -242,6 +258,7 @@ class _AuthFormState extends State<AuthForm> {
                   ? null
                   : () => setState(() {
                       _register = !_register;
+                      _oldEnough = false;
                       _message = null;
                     }),
               child: Text(
@@ -264,8 +281,15 @@ class _AuthFormState extends State<AuthForm> {
 }
 
 class SetUpProfile extends StatefulWidget {
-  const SetUpProfile({required this.store, super.key});
+  const SetUpProfile({
+    required this.store,
+    required this.openAccount,
+    this.existingProfile = false,
+    super.key,
+  });
   final WeTimeStore store;
+  final VoidCallback openAccount;
+  final bool existingProfile;
 
   @override
   State<SetUpProfile> createState() => _SetUpProfileState();
@@ -275,6 +299,7 @@ class _SetUpProfileState extends State<SetUpProfile> {
   final _name = TextEditingController();
   String? _error;
   bool _busy = false;
+  bool _accepted = false;
 
   @override
   void dispose() {
@@ -283,8 +308,8 @@ class _SetUpProfileState extends State<SetUpProfile> {
   }
 
   Future<void> _save() async {
-    if (_busy) return;
-    if (_name.text.trim().isEmpty) {
+    if (_busy || !_accepted) return;
+    if (!widget.existingProfile && _name.text.trim().isEmpty) {
       setState(() => _error = 'Enter a display name.');
       return;
     }
@@ -293,7 +318,14 @@ class _SetUpProfileState extends State<SetUpProfile> {
       _error = null;
     });
     try {
-      await widget.store.mutate('saveProfile', {'name': _name.text.trim()});
+      if (widget.existingProfile) {
+        await widget.store.mutate('acceptGuidelines');
+      } else {
+        await widget.store.mutate('saveProfile', {
+          'name': _name.text.trim(),
+          'guidelinesAccepted': true,
+        });
+      }
     } catch (error) {
       if (mounted) setState(() => _error = accountError(error));
     } finally {
@@ -303,29 +335,46 @@ class _SetUpProfileState extends State<SetUpProfile> {
 
   @override
   Widget build(BuildContext context) => AccountFrame(
-    title: 'What should friends call you?',
-    subtitle: 'This name appears on friend requests and in your circle.',
+    title: widget.existingProfile
+        ? 'Review the community guidelines'
+        : 'What should friends call you?',
+    subtitle: widget.existingProfile
+        ? null
+        : 'This name appears on friend requests and in your circle.',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _name,
-          maxLength: 36,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: 'Display name',
-            errorText: _error,
+        if (!widget.existingProfile)
+          TextField(
+            controller: _name,
+            maxLength: 36,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Display name'),
+            onSubmitted: (_) => _save(),
           ),
-          onSubmitted: (_) => _save(),
+        TextButton(
+          onPressed: () => _showGuidelines(context),
+          child: const Text('Read the community guidelines'),
         ),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _accepted,
+          onChanged: _busy
+              ? null
+              : (value) => setState(() => _accepted = value ?? false),
+          title: const Text(
+            'I am 13 or older and accept the community guidelines.',
+          ),
+        ),
+        if (_error != null) Text(_error!),
         const SizedBox(height: 10),
         FilledButton(
-          onPressed: _busy ? null : _save,
+          onPressed: _busy || !_accepted ? null : _save,
           child: const Text('Continue'),
         ),
         TextButton(
-          onPressed: _busy ? null : FirebaseAuth.instance.signOut,
-          child: const Text('Sign out'),
+          onPressed: _busy ? null : widget.openAccount,
+          child: const Text('Account'),
         ),
       ],
     ),
@@ -457,6 +506,11 @@ class _AccountSettingsState extends State<AccountSettings> {
               onPressed: () => _showPrivacy(context),
               child: const Text('Privacy policy'),
             ),
+            if (!widget.standalone)
+              TextButton(
+                onPressed: () => _showGuidelines(context),
+                child: const Text('Community guidelines & safety'),
+              ),
             const SizedBox(height: 13),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -485,12 +539,53 @@ void _showPrivacy(BuildContext context) {
   ).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPage()));
 }
 
+const _supportEmail = String.fromEnvironment('WETIME_SUPPORT_EMAIL');
+
+void _showGuidelines(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: const Text('Community guidelines')),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
+            child: ListView(
+              padding: const EdgeInsets.all(22),
+              children: [
+                const Text(
+                  'WeTime is for people 13 and older. Use it to plan time with people you know. '
+                  'We prohibit harassment, threats, hate, impersonation, sexual content, spam and '
+                  'sharing someone else’s private information without permission.',
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Child sexual abuse and exploitation are prohibited, including grooming, '
+                  'sexual exploitation or solicitation of minors, and child sexual abuse material. '
+                  'We may remove content, suspend accounts and report to appropriate authorities as required.',
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Open the menu beside a person in Friends and choose Report or Block. '
+                  'Reports go to the WeTime team.',
+                ),
+                if (_supportEmail.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const SelectableText('Safety contact: $_supportEmail'),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class PrivacyPage extends StatelessWidget {
   const PrivacyPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const contact = String.fromEnvironment('WETIME_SUPPORT_EMAIL');
     return Scaffold(
       appBar: AppBar(
         title: const Text('WeTime privacy policy'),
@@ -524,9 +619,16 @@ class PrivacyPage extends StatelessWidget {
                 'A temporary account ID marker prevents old sign-in sessions from recreating '
                 'a deleted profile. It is scheduled for automatic removal after two hours.',
               ),
-              if (contact.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Safety reports include the sender and reported account IDs, the reported '
+                'display name and the selected reason. We keep them for safety investigation '
+                'and abuse prevention and schedule them to expire after 90 days, even when an '
+                'account is deleted. We may preserve information separately if legally required.',
+              ),
+              if (_supportEmail.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                SelectableText('Privacy contact: $contact'),
+                const SelectableText('Privacy contact: $_supportEmail'),
               ],
             ],
           ),

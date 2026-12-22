@@ -12,7 +12,7 @@ if (uploadPropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.gabecodez.wetime"
+    namespace = "dev.gabecodez.wetime"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -22,7 +22,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gabecodez.wetime"
+        applicationId = "dev.gabecodez.wetime"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

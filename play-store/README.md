@@ -37,3 +37,12 @@ Share your invite code with someone you know and start making plans.
 **Suggested category**
 
 Social
+
+## Play policy pages
+
+Use the privacy, account-deletion, and community guidelines pages in [hosting](hosting).
+Build the connected web app with `flutter build web --base-href=/account/ --output=build/play-hosting/account --dart-define-from-file=.local/firebase.json`.
+Copy the three HTML pages into `build/play-hosting`. Deploy that directory to Firebase Hosting with clean URLs enabled.
+
+The account-deletion page opens the Flutter sign-in and deletion flow under `/account/`.
+The in-app Friends menu submits reports to Firestore under `safetyReports`. Only project operators can read those documents. The designated safety contact is responsible for reviewing reports in the Firebase console and applying the published community guidelines.

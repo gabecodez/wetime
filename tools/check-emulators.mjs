@@ -33,6 +33,9 @@ const [alex, maya, jules] = await Promise.all(['alex', 'maya', 'jules'].map(crea
 await Promise.all([[alex, 'Alex'], [maya, 'Maya'], [jules, 'Jules']]
   .map(([user, name]) => change(user, 'saveProfile', {name})));
 const mayaProfile = () => read(maya, `profiles/${maya.localId}`);
+assert.equal((await mayaProfile()).fields.guidelinesAccepted.booleanValue, false);
+await change(maya, 'acceptGuidelines');
+assert.equal((await mayaProfile()).fields.guidelinesAccepted.booleanValue, true);
 const oldCode = (await mayaProfile()).fields.code.stringValue;
 await change(maya, 'rotateInvite');
 const code = (await mayaProfile()).fields.code.stringValue;
@@ -43,6 +46,16 @@ await change(alex, 'requestFriend', {code: oldCode}, 404);
 await change(alex, 'requestFriend', {code});
 const id = [alex.localId, maya.localId].sort().join('~');
 const connection = `connections/${id}`;
+const report = `safetyReports/${id}:${maya.localId}:childSafety`;
+await change(jules, 'report', {id, reason: 'childSafety'}, 404);
+await change(maya, 'report', {id, reason: 'unsupported'}, 400);
+await change(maya, 'report', {id, reason: 'childSafety'});
+await read(maya, report, 403);
+await read(alex, report, 403);
+const firstReport = await request(`${firestore}/${report}`, {token: 'owner'});
+assert.equal(firstReport.fields.reportedUid.stringValue, alex.localId);
+await change(maya, 'report', {id, reason: 'childSafety'});
+assert.equal((await request(`${firestore}/${report}`, {token: 'owner'})).updateTime, firstReport.updateTime);
 const status = `availability/${alex.localId}`;
 await change(alex, 'setAvailability', {activity: 'coffee', minutes: 60});
 await read(maya, status, 403);
