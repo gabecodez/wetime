@@ -1,7 +1,7 @@
 name: wetime
 description: Share when you're free to hang out with friends.
 publish_to: none
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.12.0
@@ -20,6 +20,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  assets:
+    - assets/brand/mark.png
   uses-material-design: true
   fonts:
     - family: Manrope

@@ -25,23 +25,17 @@ def coords(values):
     return tuple(round(value * SCALE) for value in values)
 
 
-def star(draw, x, y, size, fill):
-    # The four quadratic curves match the mark painted in the Flutter app.
-    curves = [
-        ((.5, 0), (.57, .43), (1, .5)),
-        ((1, .5), (.57, .57), (.5, 1)),
-        ((.5, 1), (.43, .57), (0, .5)),
-        ((0, .5), (.43, .43), (.5, 0)),
-    ]
-    points = []
-    for start, control, end in curves:
-        for step in range(21):
-            t = step / 20
-            a, b, c = (1 - t) ** 2, 2 * (1 - t) * t, t ** 2
-            px = a * start[0] + b * control[0] + c * end[0]
-            py = a * start[1] + b * control[1] + c * end[1]
-            points.append(coords((x + px * size, y + py * size)))
-    draw.polygon(points, fill=fill)
+def mark(draw, x, y, size):
+    radius = size * .075
+    strokes = (
+        (CORAL, ((.50, .43), (.66, .65), (.83, .35))),
+        (LIME, ((.17, .35), (.34, .65), (.50, .43))),
+    )
+    for color, vertices in strokes:
+        points = [(x + px * size, y + py * size) for px, py in vertices]
+        draw.line([coords(point) for point in points], fill=color, width=round(2 * radius * SCALE))
+        for px, py in points:
+            draw.ellipse(coords((px-radius, py-radius, px+radius, py+radius)), fill=color)
 
 
 def text(draw, at, copy, family, size, weight, fill, anchor="lt"):
@@ -51,10 +45,7 @@ def text(draw, at, copy, family, size, weight, fill, anchor="lt"):
 def make_icon():
     image = Image.new("RGB", coords((512, 512)), PURPLE)
     draw = ImageDraw.Draw(image)
-    draw.ellipse(coords((110, 110, 402, 402)), outline="#8a6ae8", width=4 * SCALE)
-    star(draw, 135, 126, 254, LIME)
-    star(draw, 319, 309, 73, CORAL)
-    star(draw, 111, 112, 49, PAPER)
+    mark(draw, 58, 58, 396)
     icon = image.resize((512, 512), Image.Resampling.LANCZOS)
     icon.convert("RGBA").save(PLAY / "app-icon.png", optimize=True)
     return icon
@@ -66,7 +57,7 @@ def make_feature():
     for box in [(-138, -207, 418, 349), (-186, -253, 466, 397), (646, 281, 1195, 830)]:
         draw.ellipse(coords(box), outline="#362657", width=1 * SCALE)
 
-    star(draw, 77, 105, 26, LIME)
+    mark(draw, 73, 99, 34)
     text(draw, (117, 106), "WeTime", "SpaceGrotesk", 29, 700, PAPER)
     text(draw, (74, 179), "Make time for", "SpaceGrotesk", 59, 700, PAPER)
     text(draw, (74, 244), "each other.", "SpaceGrotesk", 64, 700, LIME)
@@ -75,9 +66,7 @@ def make_feature():
     draw.rounded_rectangle(coords((575, 83, 946, 419)), radius=48 * SCALE, fill="#382164")
     for radius in (108, 136, 161):
         draw.ellipse(coords((761-radius, 225-radius, 761+radius, 225+radius)), outline="#513781", width=1 * SCALE)
-    star(draw, 661, 123, 191, CORAL)
-    star(draw, 818, 101, 42, LIME)
-    star(draw, 644, 258, 31, PAPER)
+    mark(draw, 620, 82, 280)
 
     def pill(x, y, width, color, mark, mark_fill, label):
         draw.rounded_rectangle(coords((x, y, x+width, y+57)), radius=28 * SCALE, fill=color)
@@ -92,6 +81,11 @@ def make_feature():
 
 icon = make_icon()
 make_feature()
+brand = ROOT / "assets" / "brand"
+brand.mkdir(exist_ok=True)
+symbol = Image.new("RGBA", coords((192, 192)))
+mark(ImageDraw.Draw(symbol), 0, 0, 192)
+symbol.resize((192, 192), Image.Resampling.LANCZOS).save(brand / "mark.png", optimize=True)
 for bucket, size in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
     icon.resize((size, size), Image.Resampling.LANCZOS).save(
         ROOT / "android" / "app" / "src" / "main" / "res" / f"mipmap-{bucket}" / "ic_launcher.png"

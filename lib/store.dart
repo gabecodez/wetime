@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
 enum Activity {
-  anything('Anything', '✦'),
+  anything('Anything', '●'),
   coffee('Coffee', '☕'),
   food('Food', '🍜'),
   walk('A walk', '☀'),

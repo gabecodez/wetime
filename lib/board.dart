@@ -594,7 +594,7 @@ class AvailabilityCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const StarMark(size: 14, color: lime),
+                    const Icon(Icons.schedule_rounded, size: 14, color: lime),
                     const SizedBox(width: 7),
                     Text(
                       current == null
@@ -706,21 +706,7 @@ class _Orbit extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned(
-            top: 5,
-            left: 39,
-            child: StarMark(size: 50, color: coral),
-          ),
-          const Positioned(
-            top: 64,
-            left: 24,
-            child: StarMark(size: 15, color: lime),
-          ),
-          const Positioned(
-            top: 8,
-            left: 91,
-            child: StarMark(size: 10, color: Colors.white),
-          ),
+          const Positioned(top: 2, left: 33, child: WeTimeMark(size: 66)),
         ],
       ),
     ),

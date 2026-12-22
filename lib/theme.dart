@@ -86,7 +86,7 @@ class Brand extends StatelessWidget {
           color: violet,
           borderRadius: BorderRadius.circular(11),
         ),
-        child: const Center(child: StarMark(size: 19, color: lime)),
+        child: const Center(child: WeTimeMark(size: 27)),
       ),
       const SizedBox(width: 9),
       const Text(
@@ -102,33 +102,15 @@ class Brand extends StatelessWidget {
   );
 }
 
-class StarMark extends StatelessWidget {
-  const StarMark({required this.size, required this.color, super.key});
+class WeTimeMark extends StatelessWidget {
+  const WeTimeMark({required this.size, super.key});
   final double size;
-  final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _StarPainter(color));
-}
-
-class _StarPainter extends CustomPainter {
-  const _StarPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final n = size.width;
-    final p = Path()
-      ..moveTo(n * .5, 0)
-      ..quadraticBezierTo(n * .57, n * .43, n, n * .5)
-      ..quadraticBezierTo(n * .57, n * .57, n * .5, n)
-      ..quadraticBezierTo(n * .43, n * .57, 0, n * .5)
-      ..quadraticBezierTo(n * .43, n * .43, n * .5, 0)
-      ..close();
-    canvas.drawPath(p, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_StarPainter oldDelegate) => color != oldDelegate.color;
+  Widget build(BuildContext context) => Image.asset(
+    'assets/brand/mark.png',
+    width: size,
+    height: size,
+    excludeFromSemantics: true,
+  );
 }
