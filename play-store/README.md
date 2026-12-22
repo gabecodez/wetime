@@ -4,7 +4,7 @@
 
 | Asset | File | Suggested alt text |
 | --- | --- | --- |
-| App icon, 512 × 512 | [app-icon.png](app-icon.png) | Lime and peach stars on a purple background. |
+| App icon, 512 × 512 | [app-icon.png](app-icon.png) | Rounded lime and peach W on a purple background. |
 | Feature graphic, 1024 × 500 | [feature-graphic.png](feature-graphic.png) | WeTime graphic with the line “Make time for each other” and two availability cards. |
 | Phone 1, 1188 × 2112 | [phone-01-today.png](phone-01-today.png) | The Today screen shows which friends are free for coffee or a walk. |
 | Phone 2, 1188 × 2112 | [phone-02-share.png](phone-02-share.png) | The availability picker lets you choose an activity and share it for 30 minutes to four hours. |
