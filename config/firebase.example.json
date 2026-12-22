@@ -1,0 +1,10 @@
+{
+  "WETIME_MODE": "firebase",
+  "FIREBASE_PROJECT_ID": "your-firebase-project-id",
+  "FIREBASE_MESSAGING_SENDER_ID": "",
+  "FIREBASE_ANDROID_API_KEY": "",
+  "FIREBASE_ANDROID_APP_ID": "",
+  "FIREBASE_WEB_API_KEY": "",
+  "FIREBASE_WEB_APP_ID": "",
+  "WETIME_SUPPORT_EMAIL": ""
+}

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Flutter and Firebase
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the proposed change
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: 3.44.0
+          cache: true
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Check formatting and analyze Flutter
+        run: |
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+      - name: Test Flutter widgets
+        run: flutter test
+      - name: Install Firebase Functions dependencies
+        run: npm ci --ignore-scripts --prefix functions
+      - name: Test Firebase Functions and Firestore rules
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        run: npx --yes firebase-tools@15.6.0 emulators:exec --project demo-wetime --only auth,firestore,functions "node tools/check-emulators.mjs"
