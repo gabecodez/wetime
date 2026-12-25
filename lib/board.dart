@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'share_app.dart';
 import 'store.dart';
 import 'theme.dart';
 
@@ -162,8 +163,13 @@ class _BoardScreenState extends State<BoardScreen> {
                           padding: const EdgeInsets.fromLTRB(22, 12, 18, 9),
                           child: Row(
                             children: [
-                              const Brand(),
-                              const Spacer(),
+                              const Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Brand(),
+                                ),
+                              ),
                               if (widget.demo)
                                 const Padding(
                                   padding: EdgeInsets.only(right: 8),
@@ -177,6 +183,7 @@ class _BoardScreenState extends State<BoardScreen> {
                                     ),
                                   ),
                                 ),
+                              const ShareAppButton(),
                               if (widget.openAccount != null)
                                 IconButton(
                                   onPressed: widget.openAccount,

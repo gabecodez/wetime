@@ -1,5 +1,7 @@
 # WeTime Google Play listing
 
+See the [Android closed-test plan](closed-test.md) for tester recruitment, opt-in instructions and feedback prompts.
+
 ## Graphics
 
 | Asset | File | Suggested alt text |
