@@ -21,7 +21,7 @@ shareTest.addEventListener('click', async () => {
     try {
       await navigator.share({
         title: 'Test WeTime on Android',
-        text: 'Want to try WeTime with me for two weeks? We can see when we’re both free for coffee.',
+        text: 'Have a U.S. Google Play account? Try WeTime with me for two weeks and see when we’re both free for coffee.',
         url: testUrl,
       });
       return;
