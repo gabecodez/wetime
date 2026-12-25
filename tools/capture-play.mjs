@@ -100,7 +100,8 @@ try {
   await send('Page.navigate', {url: `http://127.0.0.1:${server.address().port}/`});
   await sleep(9000);
   await capture('phone-01-today');
-  await press(170, 307);
+  await press(170, 330);
+  await sleep(2000); // Let the activity emoji font load before capturing the picker.
   await press(209, 476);
   await capture('phone-02-share');
   await press(300, 660);
