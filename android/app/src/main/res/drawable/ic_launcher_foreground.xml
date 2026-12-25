@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Same rounded strokes as tools/render-brand.py, centered in the 66dp safe zone. -->
+    <path
+        android:pathData="M54,49.52 L64.24,63.6 L75.12,44.4"
+        android:strokeColor="#FFC3AD"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="9.6" />
+    <path
+        android:pathData="M32.88,44.4 L43.76,63.6 L54,49.52"
+        android:strokeColor="#E7FB94"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="9.6" />
+</vector>
