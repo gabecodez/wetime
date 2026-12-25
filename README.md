@@ -18,3 +18,7 @@ Scene and subjects: A Black man in his late twenties in a relaxed moss-green ove
 Framing: Waist-up, keep all three faces comfortably centered, no cropped heads, casual angled point of view at their eye level. The composition must also work cropped slightly at the bottom where a website badge will sit. Natural differences in their poses, expressions, and hairstyles rather than posed stock photography.
 Medium: High-end documentary 35mm film photo, subtle fine grain, gently warm tones, rich shadows, natural skin textures. Low warm sun and natural fill, calm greens, lilac accent, cream and olive, no strong filters. No phone in the foreground, no lettering, no title, no logos, no watermark. Square composition.
 ```
+
+## Android test
+
+Share [the tester section](https://gabecodez.github.io/wetime/#android) with new volunteers. The email button opens a draft to WeTime’s existing support inbox. Add each requester to the closed track in Play Console and confirm access privately. The Play link is for accounts that already have access. See the [closed-test plan](https://github.com/gabecodez/wetime/blob/dev/play-store/closed-test.md) for the follow-up steps.
