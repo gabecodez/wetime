@@ -48,11 +48,19 @@
       </div>
 
       <figure class="hero-visual">
-        <img class="hero-photo" src="assets/friends-cafe-640.webp"
-          srcset="assets/friends-cafe-640.webp 640w, assets/friends-cafe.webp 1254w"
-          sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1320px) 48vw, 610px"
-          width="1254" height="1254" fetchpriority="high"
-          alt="Three friends laughing together over coffee at an outdoor café.">
+        <img class="hero-photo" src="assets/catch-up-540.webp"
+          srcset="assets/catch-up-540.webp 540w, assets/catch-up-1080.webp 1080w"
+          sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1320px) 44vw, 585px"
+          width="1080" height="1000" fetchpriority="high"
+          alt="Two friends laughing over coffee in a sunlit café.">
+        <video class="hero-video" muted playsinline preload="none" aria-hidden="true"
+          data-small="assets/catch-up-540.mp4" data-large="assets/catch-up-810.mp4"></video>
+        <button class="video-toggle" type="button" aria-label="Pause video" hidden>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path class="pause-icon" d="M5 3h4v14H5zm6 0h4v14h-4z"/>
+            <path class="play-icon" d="M5 2.5 17 10 5 17.5z"/>
+          </svg>
+        </button>
         <div class="availability" aria-hidden="true">
           <span class="status-mark" aria-hidden="true">MC</span>
           <span class="status-copy"><strong>Maya is free</strong><small>Coffee · 45m left</small></span>

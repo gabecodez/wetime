@@ -36,3 +36,82 @@ shareTest.addEventListener('click', async () => {
     statusMessage.textContent = 'Copy this link to invite a friend — ' + testUrl;
   }
 });
+
+// Keep the responsive image in place until the first video frame is playing.
+function setupHeroVideo() {
+  const video = document.querySelector('.hero-video');
+  const toggle = document.querySelector('.video-toggle');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = navigator.connection;
+  if (!('IntersectionObserver' in window) || !video.canPlayType('video/mp4')) return;
+
+  let visible = false;
+  let pausedByUser = false;
+  let failed = false;
+
+  function showPhoto() {
+    video.classList.remove('is-ready');
+    toggle.hidden = true;
+  }
+
+  function fallback() {
+    failed = true;
+    video.pause();
+    showPhoto();
+  }
+
+  function updatePlayback() {
+    const saveData = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+    if (motion.matches || saveData) showPhoto();
+    if (failed || motion.matches || saveData || !visible || document.hidden || pausedByUser || video.ended) {
+      video.pause();
+      return;
+    }
+
+    if (!video.src) {
+      video.src = video.clientWidth <= 540 ? video.dataset.small : video.dataset.large;
+    }
+    video.play().catch(error => {
+      // Scrolling away can interrupt a pending play request.
+      if (error.name !== 'AbortError') fallback();
+    });
+  }
+
+  video.addEventListener('error', fallback);
+  video.addEventListener('playing', () => {
+    video.classList.add('is-ready');
+    toggle.hidden = false;
+    toggle.classList.remove('is-paused');
+    toggle.setAttribute('aria-label', 'Pause video');
+  });
+  video.addEventListener('pause', () => {
+    toggle.classList.add('is-paused');
+    toggle.setAttribute('aria-label', video.ended ? 'Replay video' : 'Play video');
+  });
+  toggle.addEventListener('click', () => {
+    pausedByUser = !video.paused;
+    if (video.ended) video.currentTime = 0;
+    updatePlayback();
+  });
+
+  document.addEventListener('visibilitychange', updatePlayback);
+  motion.addEventListener('change', updatePlayback);
+  connection?.addEventListener?.('change', updatePlayback);
+
+  // Let in-page links and quick scrolls pass the banner without fetching video.
+  let startTimer;
+  new IntersectionObserver(([entry]) => {
+    clearTimeout(startTimer);
+    if (entry.isIntersecting && !video.src) {
+      startTimer = setTimeout(() => {
+        visible = true;
+        updatePlayback();
+      }, 400);
+    } else {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    }
+  }).observe(video);
+}
+
+window.addEventListener('load', setupHeroVideo, { once: true });

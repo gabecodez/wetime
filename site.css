@@ -199,15 +199,49 @@ figure, p, h1, h2 { margin: 0; }
   margin-inline: .65rem 0;
 }
 
-.hero-photo {
-  aspect-ratio: 1.08;
+.hero-photo, .hero-video {
   width: 100%;
-  height: auto;
   object-fit: cover;
   object-position: 50% 55%;
   border-radius: clamp(1.25rem, 3vw, 2.4rem);
+}
+
+.hero-photo {
+  aspect-ratio: 1.08;
+  height: auto;
   background: var(--pastel);
 }
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.hero-video.is-ready { opacity: 1; }
+
+.video-toggle {
+  position: absolute;
+  bottom: 1.35rem;
+  right: 1.35rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid #ffffff80;
+  background: #251842cc;
+  color: white;
+  cursor: pointer;
+}
+
+.video-toggle:hover { background: var(--dark); }
+.video-toggle:focus-visible { outline-color: white; outline-offset: 2px; }
+.video-toggle:not(.is-paused) .play-icon,
+.video-toggle.is-paused .pause-icon { display: none; }
 
 .availability {
   position: absolute;
@@ -381,6 +415,7 @@ h2 {
   .hero-visual { margin-inline: 0; }
   .hero-photo { aspect-ratio: 1.17; }
   .availability { left: .75rem; bottom: .75rem; }
+  .video-toggle { right: .75rem; bottom: .75rem; }
   .showcase-copy { padding: 1.5rem 1.15rem 1.2rem; }
   .preview { padding-block: 1.7rem; }
   .screen { width: min(63%, 16rem); }
