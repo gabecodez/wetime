@@ -1,6 +1,6 @@
 # WeTime promo site
 
-This static landing page publishes from the root of the `website` branch to [GitHub Pages](https://gabecodez.github.io/wetime/). For a local preview, run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open `http://localhost:8000/`.
+This static landing page publishes from the root of the `website` branch to [GitHub Pages](https://wetime.dev/). For a local preview, run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open `http://localhost:8000/`.
 
 The three product previews use WeTime’s Flutter demo screenshots. The fonts are used under the SIL Open Font License, with notices in `assets/`.
 
@@ -22,4 +22,4 @@ Each MP4 contains the full 13.85-second sequence, including the crossfade back t
 
 ## Android test
 
-Share [the tester section](https://gabecodez.github.io/wetime/#android) with new volunteers. The email button opens a draft to WeTime’s existing support inbox. Add each requester to the closed track in Play Console and confirm access privately. The Play link is for accounts that already have access. See the [closed-test plan](https://github.com/gabecodez/wetime/blob/dev/play-store/closed-test.md) for the follow-up steps.
+Share [the tester section](https://wetime.dev/#android) with new volunteers. The email button opens a draft to WeTime’s existing support inbox. Add each requester to the closed track in Play Console and confirm access privately. The Play link is for accounts that already have access. See the [closed-test plan](https://github.com/gabecodez/wetime/blob/dev/play-store/closed-test.md) for the follow-up steps.
