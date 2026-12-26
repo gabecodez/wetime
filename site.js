@@ -63,7 +63,7 @@ function setupHeroVideo() {
   function updatePlayback() {
     const saveData = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
     if (motion.matches || saveData) showPhoto();
-    if (failed || motion.matches || saveData || !visible || document.hidden || pausedByUser || video.ended) {
+    if (failed || motion.matches || saveData || !visible || document.hidden || pausedByUser) {
       video.pause();
       return;
     }
@@ -86,11 +86,10 @@ function setupHeroVideo() {
   });
   video.addEventListener('pause', () => {
     toggle.classList.add('is-paused');
-    toggle.setAttribute('aria-label', video.ended ? 'Replay video' : 'Play video');
+    toggle.setAttribute('aria-label', 'Play video');
   });
   toggle.addEventListener('click', () => {
     pausedByUser = !video.paused;
-    if (video.ended) video.currentTime = 0;
     updatePlayback();
   });
 

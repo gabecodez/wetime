@@ -426,6 +426,7 @@ h2 {
   .hero-actions { margin-top: 1.25rem; }
   .hero-visual { margin-inline: 0; }
   .hero-photo { aspect-ratio: 1.17; }
+  .hero-photo, .hero-video { object-position: 50% 20%; }
   .availability { left: .75rem; bottom: .75rem; }
   .video-toggle { right: .75rem; bottom: .75rem; }
   .showcase-copy { padding: 1.5rem 1.15rem 1.2rem; }
