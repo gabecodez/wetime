@@ -6,6 +6,8 @@ The three product previews use WeTime’s Flutter demo screenshots. The fonts ar
 
 The web beta link falls back to the walkthrough after the preview channel expires. To point the site to a new beta, update the URL and expiration timestamp in `site.js`.
 
+The header uses the [official GitHub logo](https://brand.github.com/foundations/logo). It refreshes the star count from GitHub's public repository API after page load. Keep the fallback count and its singular or plural label in `index.html` up to date for visitors without JavaScript or API access.
+
 ## Homepage video
 
 The banner uses [Women Drinking Coffee by Sam Lion](https://www.pexels.com/video/women-drinking-coffee-5701066/) (2020). The footage and stills are covered by the [Pexels License](https://www.pexels.com/license/), separate from the site's MIT license.

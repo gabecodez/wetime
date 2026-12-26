@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com https://api.github.com/repos/gabecodez/wetime; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WeTime — Make time for each other</title>
   <meta name="description" content="Share when you’re free and see which friends are up for hanging out with WeTime.">
@@ -28,8 +28,16 @@
     </a>
     <nav aria-label="Main navigation">
       <a class="nav-text" href="#how-it-works">How it works</a>
-      <a class="button button-small" href="https://github.com/gabecodez/wetime">
-        GitHub <span aria-hidden="true">↗</span>
+      <a class="button github-link" href="https://github.com/gabecodez/wetime">
+        <img src="assets/github.svg" width="20" height="20" alt="GitHub">
+        <span class="github-label" aria-hidden="true">GitHub</span>
+        <span class="github-stars">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffce54" stroke="#945f05" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 2 3.12 6.32 6.98 1.02-5.05 4.92 1.19 6.95L12 17.93l-6.24 3.28 1.19-6.95L1.9 9.34l6.98-1.02Z"/>
+          </svg>
+          <span data-star-count>1</span>
+          <span class="visually-hidden" data-star-label>star</span>
+        </span>
       </a>
     </nav>
   </header>

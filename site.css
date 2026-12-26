@@ -129,14 +129,26 @@ figure, p, h1, h2 { margin: 0; }
   transition: background-color .18s, color .18s;
 }
 
-.button-small {
+.github-link {
   min-height: 2.65rem;
-  padding-inline: 1rem;
+  padding-inline: .9rem;
+  gap: .45rem;
   border-color: var(--line);
   font-size: .875rem;
+  white-space: nowrap;
 }
 
-.button-small:hover { background: var(--lavender); }
+.github-link:hover { background: var(--lavender); }
+
+.github-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border-left: 1px solid #d6cde3;
+  margin-left: .2rem;
+  padding-left: .65rem;
+  font-variant-numeric: tabular-nums;
+}
 
 .button-primary { background: var(--violet); color: white; }
 .button-primary:hover { background: #4724ad; }
@@ -441,6 +453,13 @@ h2 {
   .site-header nav .nav-text { display: none; }
   .brand { font-size: 1.45rem; }
   .brand-footer { font-size: 1.2rem; }
+}
+
+/* Keep room for the walkthrough link while it shares the mobile header. */
+@media (max-width: 360px), (min-width: 406px) and (max-width: 480px) {
+  .github-label { display: none; }
+  .site-header .brand { font-size: 1.45rem; }
+  .github-link { padding-inline: .65rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

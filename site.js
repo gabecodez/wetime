@@ -115,3 +115,21 @@ function setupHeroVideo() {
 }
 
 window.addEventListener('load', setupHeroVideo, { once: true });
+
+async function updateGitHubStars() {
+  try {
+    const response = await fetch('https://api.github.com/repos/gabecodez/wetime', {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    });
+    if (!response.ok) return;
+    const { stargazers_count: stars } = await response.json();
+    if (!Number.isSafeInteger(stars) || stars < 0) return;
+    document.querySelector('[data-star-count]').textContent = stars.toLocaleString('en-US');
+    document.querySelector('[data-star-label]').textContent = stars === 1 ? 'star' : 'stars';
+  } catch {
+    // Keep the count in the HTML if GitHub is unreachable.
+  }
+}
+
+window.addEventListener('load', updateGitHubStars, { once: true });
